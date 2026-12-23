@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Turn a campaign budget into a daily plan. Skip weekends, block dates, set a daily planning limit and export every remaining day as CSV.">
+<link rel="icon" href="data:,"><title>Campaign budget pacer | Maestro</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f0;color:#172824;font:16px/1.5 system-ui,sans-serif;--line:#dadfd6;--dark:#123d35;--lime:#d0fa6a}header{background:var(--dark);color:white}nav,main,footer{width:min(1110px,92%);margin:auto}nav,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{min-height:68px;padding:12px 0}nav b{font-size:22px;letter-spacing:-1px}nav a{color:var(--lime)}nav a,footer a{font-weight:600;font-size:14px;text-underline-offset:4px}a{color:var(--dark)}
+h1,h2,p{margin:0}h1{font-size:clamp(38px,5vw,58px);line-height:1.08;letter-spacing:-.055em}h2{font-size:20px;letter-spacing:-.03em}main{padding:40px 0 22px}.intro{margin:12px 0 30px;max-width:70ch;font-size:18px;color:#40584f}.layout{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:22px;align-items:start}form,.card{min-width:0;border:1px solid var(--line);border-radius:15px;padding:23px;background:white}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair>*{min-width:0}label{display:block;font-size:14px;font-weight:650;margin-top:16px}input,textarea,button{font:inherit;color:inherit}input:not([type=checkbox]),textarea{display:block;width:100%;min-width:0;border:1px solid #aab8af;border-radius:7px;padding:10px;margin-top:6px;font-size:16px;font-weight:400;background:#fff}textarea{resize:vertical}input[type=checkbox]{accent-color:var(--dark);vertical-align:middle;width:18px;height:18px;margin:0 5px 1px 0}button{font-weight:630;font-size:15px;border:0;cursor:pointer;padding:11px 17px;border-radius:8px;background:var(--dark);color:#fff}button:hover{filter:brightness(1.18)}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #248574;outline-offset:3px}.small{background:transparent;color:var(--dark);text-decoration:underline;text-underline-offset:4px;padding:5px;font-size:14px}.go{width:100%;margin:20px 0 10px}small{font-weight:400;font-size:13px;color:#496057}#error{color:#9b311b;font-weight:600}.summary{padding:24px;border-radius:15px;background:var(--dark);color:white;margin-bottom:18px}.summary .label{text-transform:uppercase;letter-spacing:.1em;font-size:12px;color:var(--lime);font-weight:700}#amount{display:block;font-size:clamp(34px,4vw,52px);letter-spacing:-.04em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}#story{max-width:60ch;margin-bottom:22px}#track{display:flex;gap:2px;height:13px;overflow:hidden;border-radius:6px}.done{background:#c1d9d4}.scheduled{background:var(--lime)}.unused{background:#ffb876}.keys{display:flex;gap:12px 20px;margin-top:12px;flex-wrap:wrap;font-size:14px}.keys i{display:inline-block;height:10px;width:10px;border-radius:2px;margin-right:6px}table{width:100%;font-size:14px;font-variant-numeric:tabular-nums;border-collapse:collapse;text-align:left}td,th{padding:11px 4px;border-bottom:1px solid var(--line)}td:last-child,th:last-child{text-align:right}th{position:sticky;top:0;color:#41534b;background:white}tr.off{color:#68776f}.scroll{overflow:auto;max-height:340px;margin-top:14px}#csv{background:#e9f4db;color:var(--dark)}aside{margin-top:22px;max-width:83ch}aside p{margin-top:8px}footer{border-top:1px solid var(--line);padding:19px 0 35px}#demo{font-size:13px;padding:3px 9px;background:var(--lime);color:var(--dark);border-radius:22px}#empty{padding:32px}
+@media(max-width:960px){.layout{grid-template-columns:1fr 1.3fr}.pair{grid-template-columns:1fr}}
+@media(max-width:780px){.layout{grid-template-columns:minmax(0,1fr)}.pair{grid-template-columns:1fr 1fr}main{padding-top:26px}.intro{margin-bottom:20px;font-size:16px}form,.card,.summary{padding:17px}nav b{font-size:19px}nav a{font-size:13px}.keys{gap:7px 14px}}
+@media(max-width:430px){.dates{grid-template-columns:1fr}.scroll{margin-inline:-6px}table{font-size:13px}nav a{font-size:12px}td{white-space:nowrap}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header><nav><b>Maestro</b><a href="https://maestrogtm.com/linkedin-ads-cost/">LinkedIn budget guide ↗</a></nav></header>
+<main><h1>Can you spend the budget?</h1>
+<p class="intro">Plan the days left in a campaign. See what you can spend by the end date and how much would go unused.</p>
+<div class="layout">
+<form id="inputs" novalidate autocomplete="off">
+<div class="line"><h2>Campaign plan</h2><button class="small" type="button" id="example">Load example</button></div>
+<div class="pair">
+<label>Total budget ($)<input name="budget" inputmode="decimal" required value="10000"></label>
+<label>Spent so far ($)<input name="spent" inputmode="decimal" required value="6400"></label>
+</div>
+<div class="pair dates">
+<label>First day left<input name="start" type="date" required value="2027-01-11"></label>
+<label>Last day<input name="end" type="date" required value="2027-01-22"></label>
+</div>
+<label>Daily planning limit ($)<input name="cap" inputmode="decimal" placeholder="Optional" value="350"></label>
+<label><input name="weekdays" type="checkbox" checked>Skip Saturdays and Sundays</label>
+<label>Other days to skip<textarea name="paused" rows="2" placeholder="YYYY-MM-DD">2027-01-18</textarea></label>
+<small>Use YYYY-MM-DD. Separate dates with commas or spaces. Both ends of the date range count.</small>
+<button class="go" type="submit" disabled>Calculate daily plan</button>
+<p id="error" role="alert"></p><small>Your numbers stay in this tab. No account needed.</small>
+</form>
+<div>
+<p id="empty" hidden>Calculate again to update the plan.</p>
+<section id="results" tabindex="-1" aria-label="Budget results" hidden>
+<div class="summary">
+<div class="line"><div class="label" id="metric"></div><span id="demo">Example</span></div>
+<b id="amount"></b><p id="story"></p>
+<div id="track" aria-hidden="true"></div><div id="keys" class="keys"></div></div>
+<div class="card"><div class="line"><h2>Daily plan</h2><button id="csv">Export CSV ↓</button></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Daily amounts in USD">
+<table><thead><tr><th>Date</th><th>Day</th><th>Status</th><th>Plan</th></tr></thead><tbody></tbody></table>
+</div></div>
+</section>
+</div></div>
+<aside><h2>How to use the plan</h2><p>Enter spend through the last day you’ve closed. Start the plan on the next day in your ad account’s time zone. The daily amounts add up to the cent. Earlier active days get any extra pennies.</p>
+<p>The limit is the most you plan to spend on a day. LinkedIn treats a daily budget as an average, so actual spend can vary. Review the plan against delivery before changing campaign settings.</p></aside>
+<noscript>This tool needs JavaScript. You can also use the module locally from the source repository.</noscript>
+</main>
+<footer><a href="https://github.com/timkeeeeeen/maestro-budget-pacer">Source code</a><a href="https://github.com/timkeeeeeen/maestro-budget-pacer/discussions">Questions and examples ↗</a></footer>
+<script type="module" src="./app.mjs"></script></body></html>
